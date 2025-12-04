@@ -1,0 +1,18 @@
+# Ignore data folders
+downloaded_data
+data_processed
+
+# Python cache
+__pycache__
+.pyc
+
+# Virtual environment
+venv
+.env
+
+# Jupyter
+.ipynb_checkpoints
+
+# OS-specific
+.DS_Store
+Thumbs.db
