@@ -16,3 +16,7 @@ venv
 # OS-specific
 .DS_Store
 Thumbs.db
+
+# Parquet files (data downloaded and processed)
+data_processed/*.parquet
+downloaded_data/*.parquet
