@@ -34,26 +34,33 @@ def get_col_name(columns, feature):
     except AttributeError:
         raise ValueError(f"Feature '{feature}' not found in column_names module.")
     
-    return (
-        set(columns)
-        .intersection(possible_names)
-        .pop()
-    )
+    colname = set(columns).intersection(possible_names)
+    if not colname:
+        raise ValueError(f"No matching column found for feature '{feature}' in DataFrame columns.")
+
+    return colname.pop()
 
 def aggregation_by_hour_weekday(data):
     '''
     Aggragates a single DataFrame by hour and weekday, computing average trip duration,
     fare amount, passenger count, and trip distance, grouped by payment type.
     '''
-    
+
     ordered_days = ['Sunday', 'Monday','Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
     
+    # Map feature names to actual column names in the DataFrame
     column_names = {
         feature: get_col_name(data.columns, feature) 
         for feature in ['pickup', 'dropoff', 'fare_amount', 'passenger_count', 'trip_distance_miles', 'payment_type']
     }
 
+    # Ensure datetime columns are in datetime format
+    data[column_names['pickup']] = pd.to_datetime(data[column_names['pickup']])
+    data[column_names['dropoff']] = pd.to_datetime(data[column_names['dropoff']])
+
+    # Define final column names for the aggregated DataFrame
     final_column_names = {v: f'{k}_avg' for k, v in column_names.items() if k != 'payment_type'}
+    final_column_names[column_names['payment_type']] = 'payment_type'
 
     return (
         data[column_names.values()]
@@ -80,7 +87,7 @@ def aggregation_by_hour_weekday(data):
         )
         .assign(
             payment_type = lambda df: pd.Categorical(
-                values = df[column_names['payment_type']].map(get_payment_type),
+                values = df['payment_type'].map(get_payment_type),
                 categories = payment_type_map.values(), 
                 ordered = False
             )
