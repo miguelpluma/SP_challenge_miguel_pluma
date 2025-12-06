@@ -8,34 +8,39 @@ import time
 import pandas as pd
 import calendar
 from itertools import product
+from utils import get_file_name
 
 inputs = dict(
     output_directory = r'D:\sp_challenge\downloaded_data',
-    BASE_URL = 'https://d37ci6vzurychx.cloudfront.net/trip-data',
+    base_url = 'https://d37ci6vzurychx.cloudfront.net/trip-data',
     years = [str(y) for y in range(2009, 2026)],
     taxy_types = ['yellow', 'green']
 )
 
-def download_data(YEAR, TAXI_TYPE):
+def download_data(YEAR: int, TAXI_TYPE: str) -> int:
+    '''
+    Downloads and stores TLC data.
+    
+    Returns 0 in case no data is available (for instance, green taxis before 2013), else return 1.
+    '''
     # Green Taxis started in 2013
     if TAXI_TYPE == 'green' and int(YEAR) < 2013:
         return 0
     
     #Set output directory name
-    OUTPUT_DIR = os.path.join(inputs['output_directory'], f'tlc_data_{YEAR}')
+    output_dir = os.path.join(inputs['output_directory'], f'tlc_data_{YEAR}')
 
     # Create output directory if it doesn't exist
-    if not os.path.exists(OUTPUT_DIR):
-        os.makedirs(OUTPUT_DIR)
-        print(f'Created directory: {OUTPUT_DIR}')
+    if not os.path.exists(output_dir):
+        os.makedirs(output_dir)
+        print(f'Created directory: {output_dir}')
 
     # Loop through months 1 to 12
-    BASE_URL = inputs['BASE_URL']
+    base_url = inputs['base_url']
     for month in range(1, 13):
-        month_str = f'{month:02d}' # Formats 1 as "01", 2 as "02", etc.
-        file_name = f'{TAXI_TYPE}_tripdata_{YEAR}-{month_str}.parquet'
-        url = f'{BASE_URL}/{file_name}'
-        output_path = os.path.join(OUTPUT_DIR, file_name)
+        file_name = get_file_name(YEAR, month, TAXI_TYPE)
+        url = f'{base_url}/{file_name}'
+        output_path = os.path.join(output_dir, file_name)
 
         # Check if file already exists to avoid re-downloading
         if os.path.exists(output_path):
@@ -65,7 +70,6 @@ def download_data(YEAR, TAXI_TYPE):
 
     print(f'\nDownload process for {YEAR} and taxy type {TAXI_TYPE} complete.')
     return 1
-
 
 def download():
     tuples = product(
