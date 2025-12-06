@@ -28,7 +28,7 @@ def load_file(YEAR: int, MONTH: Union[int, str], TAXI_TYPE: str,
     #Get filename
     file_name = utils.get_file_name(YEAR, month_str, TAXI_TYPE)
     
-    #Get life path
+    #Get file path
     file_path = output_dir = os.path.join(
         inputs['output_directory'], 
         f'tlc_data_{YEAR}',
