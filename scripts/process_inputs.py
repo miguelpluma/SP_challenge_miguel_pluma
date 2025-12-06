@@ -8,15 +8,19 @@ import aggregation
 from data_download import inputs
 from itertools import product
 
+color = 'green'  # 'yellow' or 'green'
+output_folder = r'\sp_challenge\data_processed'
+output_file_name = f'tlc_data_aggregated_{color}.parquet'
 
 def processing():
     # Generate all year, month, taxi_type combinations
     tuples = product(
-        #inputs['years'],
-        #list(range(1, 13)),
-        [2019],
-        [1,2],
-        inputs['taxy_types']
+        inputs['years'],
+        #[2009, 2010, 2014],
+        list(range(1, 13)),
+        #[1, 2],
+        #['yellow', 'green'],
+        [color]
     )
 
     processed_dfs = {}
@@ -33,7 +37,8 @@ def processing():
             continue
         
         try:
-            df = data_load.load_file(year, month, taxi_type)
+            #df = data_load.load_file(year, month, taxi_type)
+            df = pd.read_parquet(file_path)
             print('Processing file:', file_name)
         except:
             print(f'Error loading file {file_path}. Skipping...')
@@ -53,6 +58,7 @@ def processing():
         pd.concat(processed_dfs)
         .reset_index()
         .rename(columns={'level_0': 'date', 'level_1': 'taxi_type'})
+        .drop(columns=['level_2'])
         .assign(
             date = lambda df: pd.to_datetime(df['date']),
         )
@@ -63,7 +69,32 @@ def processing():
                 ordered=False
             ),
         )
+        .reset_index(drop=True)
     )
+
+def save_processed_data(df: pd.DataFrame, output_path: str):
+    # Save the processed DataFrame to a parquet file
+    df.to_parquet(output_path, index=False)
+    print(f'Processed data saved to {output_path}')
+
+def main():
+    processed_df = processing()
+    output_file_path = os.path.join(
+        inputs['output_directory'], 
+        output_folder, 
+        output_file_name
+    )
+    save_processed_data(processed_df, output_file_path)
+
+def load(color: str) -> pd.DataFrame:
+    output_file_path = os.path.join(
+        output_folder, 
+        f'tlc_data_aggregated_{color}.parquet'
+    )
+    return pd.read_parquet(output_file_path)
+
+if __name__ == '__main__':
+    main()
 
     
 
