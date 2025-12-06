@@ -21,6 +21,6 @@ fare_amount = ['Fare_Amt', 'fare_amount']
 
 passenger_count = ['Passenger_Count', 'passenger_count']
 
-trip_distance = ['trip_distance', 'Trip_Distance']
+trip_distance_miles = ['trip_distance', 'Trip_Distance']
 
 payment_type = ['payment_type', 'Payment_Type']
